@@ -1,0 +1,56 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/helios-core",
+    "crates/helios-cef",
+    "crates/helios-shield",
+    "crates/helios-storage",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+authors = ["wzqdurl"]
+rust-version = "1.85"
+
+[workspace.dependencies]
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+nucleo-matcher = "0.3"
+rusqlite = { version = "0.32", features = ["bundled"] }
+adblock = { version = "0.13", default-features = false, features = ["embedded-domain-resolver", "full-regex-handling"] }
+arc-swap = "1"
+
+# Open Core workspace crates
+helios-core = { path = "crates/helios-core" }
+helios-cef = { path = "crates/helios-cef" }
+helios-shield = { path = "crates/helios-shield" }
+helios-storage = { path = "crates/helios-storage" }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+
+[profile.dev]
+debug = "line-tables-only"
+incremental = true
+codegen-units = 16
+
+[profile.dev.package."*"]
+opt-level = 1
+debug = false
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
