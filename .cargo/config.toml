@@ -1,0 +1,27 @@
+# Configuración de Cargo optimizada para equipos con 8 GB de RAM
+# Evita picos de memoria en rustc / enlazador / LTO manteniendo ciclos incrementales rápidos.
+
+[build]
+jobs = 2
+incremental = true
+
+[net]
+git-fetch-with-cli = true
+
+[profile.dev]
+# Reduce drásticamente el consumo de RAM y disco del enlazador conservando backtraces con archivo y línea
+debug = "line-tables-only"
+incremental = true
+codegen-units = 16
+
+[profile.dev.package."*"]
+# Compila dependencias de terceros con optimización ligera y sin símbolos pesados de debug
+opt-level = 1
+debug = false
+
+[profile.release]
+# Thin LTO local evita OOM en 8 GB de RAM manteniendo alto rendimiento
+lto = "thin"
+codegen-units = 4
+opt-level = 3
+strip = "symbols"
